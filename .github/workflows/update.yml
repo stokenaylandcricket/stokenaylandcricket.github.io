@@ -1,0 +1,62 @@
+name: Update stats and site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule: # times are UTC. This is about 1pm to 10:30pm in Nelson in summer.
+    - cron: "7,37 0-9 * 1-4,10-12 *"
+    - cron: "17 8 * 5-9 *"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Check the code
+        run: python3 tests/test_stats.py
+      - name: Fetch finished games from PlayHQ
+        id: sync
+        continue-on-error: true
+        env:
+          PLAYHQ_API_KEY: ${{ secrets.PLAYHQ_API_KEY }}
+          PLAYHQ_ORG_ID: ${{ secrets.PLAYHQ_ORG_ID }}
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+        run: python3 scripts/sync_playhq.py
+      - name: Build the stats
+        run: python3 scripts/build_site.py
+      - name: Save new figures
+        id: save
+        run: |
+          date -u +%Y-%m > data/last-check.txt # a monthly change, so GitHub doesn't pause the schedule as inactive
+          git add data
+          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "Stats update"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update stats"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+      - name: Report a failed PlayHQ fetch
+        if: steps.sync.outcome == 'failure'
+        run: echo "The PlayHQ fetch failed. The site still shows the last good figures. See the fetch step for why." && exit 1

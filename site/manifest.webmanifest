@@ -1,0 +1,3 @@
+{"name":"Stoke-Nayland CC","short_name":"SNCC","start_url":"./","scope":"./","display":"standalone","background_color":"#283593","theme_color":"#283593",
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}],
+"shortcuts":[{"name":"Umpire’s clicker","url":"./#clicker"}]}

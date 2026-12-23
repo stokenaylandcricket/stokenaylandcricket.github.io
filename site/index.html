@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stoke-Nayland CC stats and umpire’s clicker</title>
+<meta name="description" content="Stoke-Nayland Cricket Club all-time statistics, records, Honours Board and umpire’s clicker.">
+<meta name="theme-color" content="#283593">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Sofia+Sans:wght@400;600;800&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#283593; --brand-deep:#1a2268; --red:#e5140f; --gold:#e6c877;
+  --paper:#f4f5fa; --card:#ffffff; --ink:#151b45; --muted:#565d87; --rule:#d3d9ee;
+  --accent:#283593; --margin-line:rgba(229,20,15,.38); --board:#1a2268; --board-ink:#f1e3b4;
+  --warn-bg:#fff3d6; --warn-ink:#5a4300; --ok:#0f7a43; --field:#ffffff; --hot:#d4120d;
+  --sans:"Sofia Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"Sofia Sans Extra Condensed","Arial Narrow","Roboto Condensed",var(--sans);
+  --serif:"Libre Caslon Text","Iowan Old Style",Georgia,"Times New Roman",serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0c1030; --card:#141a42; --ink:#eceefa; --muted:#a0a7d2; --rule:#2a3272;
+    --accent:#aab5ff; --margin-line:rgba(255,92,88,.5); --board:#111745; --board-ink:#f1e3b4;
+    --warn-bg:#3a2f0c; --warn-ink:#ffe7a3; --ok:#5fd699; --field:#0c1030; --hot:#ff7b74; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0c1030; --card:#141a42; --ink:#eceefa; --muted:#a0a7d2; --rule:#2a3272;
+  --accent:#aab5ff; --margin-line:rgba(255,92,88,.5); --board:#111745; --board-ink:#f1e3b4;
+  --warn-bg:#3a2f0c; --warn-ink:#ffe7a3; --ok:#5fd699; --field:#0c1030; --hot:#ff7b74; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;background:var(--brand);scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);
+  font:400 16px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* header and navigation */
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--brand);color:#fff;
+  border-bottom:3px solid var(--red);flex:none}
+.top img{width:40px;height:40px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+.club{flex:1;min-width:0;font:800 1.5rem/1 var(--cond);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.club small{display:block;font:400 .75rem/1.3 var(--sans);opacity:.85;letter-spacing:0}
+nav{display:flex;flex:none;background:var(--brand);order:3}
+nav a{flex:1;text-align:center;padding:11px 2px 10px;color:#fff;text-decoration:none;font:600 .86rem/1.1 var(--sans);
+  border-top:3px solid transparent;opacity:.78}
+nav a[aria-current="page"]{opacity:1;border-top-color:#fff;background:var(--brand-deep)}
+nav a.clk-link[aria-current="page"]{border-top-color:var(--red)}
+main{flex:1;min-height:0;overflow:auto;order:2;-webkit-overflow-scrolling:touch}
+.wrap{max-width:1040px;margin:0 auto;padding:0 14px 28px}
+@media (min-width:760px){
+  nav{order:1;justify-content:center;background:var(--brand-deep)}
+  nav a{flex:none;padding:10px 22px;border-top:0;border-bottom:3px solid transparent;font-size:.95rem}
+  nav a[aria-current="page"]{border-bottom-color:#fff;background:none}
+  nav a.clk-link[aria-current="page"]{border-bottom-color:var(--red)}
+  .club{font-size:1.8rem}
+}
+
+/* grade chips */
+.grades{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:6px;overflow-x:auto;padding:10px 14px;
+  margin:0 -14px;border-bottom:1px solid var(--rule);scrollbar-width:none}
+.grades::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 13px;font-weight:600;font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.grades .pick{flex:none;border-radius:999px;min-height:0;padding:6px 10px;font-weight:600;font-size:.88rem;background:var(--card);margin-right:4px}
+.grades .pick.set{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+
+h1{font:800 2.3rem/1 var(--cond);margin:22px 0 4px;letter-spacing:.005em}
+h2{font:800 1.55rem/1.05 var(--cond);margin:30px 0 8px}
+h3{font:600 1rem/1.2 var(--sans);margin:0 0 6px}
+p{margin:6px 0;max-width:68ch}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.sample-note{background:var(--warn-bg);color:var(--warn-ink);padding:9px 12px;margin:12px 0 0;border-left:4px solid #e0a100;font-size:.9rem;max-width:none}
+.live-note{font-size:.84rem;color:var(--muted);margin:8px 0 0}
+.tag{font:600 .68rem/1 var(--sans);background:var(--warn-bg);color:var(--warn-ink);padding:2px 5px;border-radius:3px;margin-left:6px;vertical-align:1px}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 10px}
+input[type=search],input[type=text],input[type=number],select,textarea{background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:40px}
+.tools input[type=search]{flex:1;min-width:170px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 13px;font-weight:600;min-height:40px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+
+/* scorebook tables */
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{font-weight:600;font-size:.8rem;color:var(--muted);background:var(--card);padding:0}
+thead th button,thead th span{display:block;width:100%;padding:9px 10px;border:0;background:none;text-align:inherit;font-weight:600;color:inherit}
+thead th[aria-sort] button{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);border-right:1px solid var(--margin-line);max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+tbody th{font-weight:600}
+tbody th a{text-decoration:none;color:var(--ink)}
+tbody th a:hover{text-decoration:underline}
+td.key{font-weight:800}
+@media (max-width:520px){th,td{padding:8px 7px}thead th button,thead th span{padding:9px 7px}th:first-child,td:first-child{max-width:40vw}}
+.empty{padding:26px 14px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--rule);border-radius:4px}
+
+/* records */
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.list{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px 6px}
+.list ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.list li{counter-increment:r;display:grid;grid-template-columns:1.6em 1fr auto;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid var(--rule)}
+.list li::before{content:counter(r);font:600 1.05rem/1 var(--cond);color:var(--muted)}
+.list li:first-child .v{color:var(--hot)}
+.list .n a{color:var(--ink);text-decoration:none;font-weight:600}
+.list .n a:hover{text-decoration:underline}
+.list .n small{display:block;color:var(--muted);font-size:.8rem}
+.list .v{font:800 1.35rem/1 var(--cond)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
+.rec{background:var(--brand);color:#fff;padding:14px 16px;border-radius:4px}
+.rec b{display:block;font:800 3.2rem/.95 var(--cond)}
+.rec span{display:block;font-weight:600}
+.rec small{opacity:.85}
+
+/* honours board */
+.board{background:var(--board);color:var(--board-ink);font-family:var(--serif);padding:22px 18px 24px;margin-top:14px;border-radius:3px;
+  box-shadow:inset 0 0 0 3px var(--board),inset 0 0 0 4px var(--gold),inset 0 0 0 8px var(--board),inset 0 0 0 9px rgba(230,200,119,.5)}
+.board h2{font:700 1.5rem/1.2 var(--serif);text-align:center;color:var(--gold);margin:6px 0 2px}
+.board .sub{text-align:center;font-size:.86rem;opacity:.85;margin:0 auto 16px;max-width:52ch}
+.board .cols{columns:17rem;column-gap:30px;column-rule:1px solid rgba(230,200,119,.28)}
+.board section{break-inside:avoid;margin:0 0 14px}
+.board h3{font:700 1rem/1.2 var(--serif);color:var(--gold);margin:0 0 3px;border-bottom:1px solid rgba(230,200,119,.4);padding-bottom:2px}
+.board ul{list-style:none;margin:0;padding:0}
+.board li{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:2px 0;font-size:.95rem;line-height:1.35}
+.board li a{color:inherit;text-decoration:none}
+.board li a:hover{text-decoration:underline}
+.board li span:last-child{white-space:nowrap;text-align:right}
+.board li small{opacity:.75;font-size:.8rem}
+
+/* seasons and profile */
+.titles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.titles li{background:var(--brand);color:#fff;padding:10px 14px;border-radius:4px;border-left:5px solid var(--gold)}
+.titles b{font:800 1.5rem/1 var(--cond);display:block}
+details.season{background:var(--card);border:1px solid var(--rule);border-radius:4px;margin-top:10px}
+details.season summary{padding:11px 14px;cursor:pointer;font:800 1.4rem/1 var(--cond);display:flex;gap:10px;align-items:baseline}
+details.season summary small{font:400 .86rem/1.2 var(--sans);color:var(--muted)}
+details.season .in{padding:0 14px 14px}
+details.season .scroll{border-left:0;border-right:0;border-radius:0;margin:0 -14px}
+.leaders{margin:10px 0 0;padding:0;list-style:none}
+.leaders li{padding:2px 0}
+.back{display:inline-block;margin-top:16px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.cards>div{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--brand);border-radius:4px;padding:12px 14px}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0}
+dt{color:var(--muted)} dd{margin:0;font-weight:600;text-align:right}
+dd.big{font:800 1.7rem/1 var(--cond)}
+.foot{margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+
+/* umpire's clicker */
+main.is-clicker{display:flex;flex-direction:column;background:var(--brand-deep)}
+.clk{--cbg:#1a2268;--cfg:#fff;--cdim:rgba(255,255,255,.72);--cline:rgba(255,255,255,.35);
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2vh,20px);padding:14px 16px 12px;
+  background:var(--cbg);color:var(--cfg);user-select:none;-webkit-user-select:none;transition:background .15s}
+.clk.over{--cbg:#fff;--cfg:#1a2268;--cdim:#3b4380;--cline:rgba(26,34,104,.4)}
+.clk>*{width:100%;max-width:440px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.read div{text-align:center;border:1px solid var(--cline);border-radius:6px;padding:6px 4px 8px}
+.read span{display:block;font-weight:600;color:var(--cdim);font-size:.95rem}
+.read b{display:block;font:800 clamp(3.8rem,13vh,6.4rem)/.9 var(--cond)}
+.thisover{text-align:center}
+.thisover p{margin:0 auto 10px;font-weight:600;color:var(--cdim);height:clamp(2.1rem,6.5vh,3rem);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.clk.over .thisover p{font:800 clamp(1.7rem,5.2vh,2.5rem)/1 var(--cond);color:var(--red)}
+.dots{display:flex;justify-content:center;gap:clamp(8px,3vw,14px)}
+.dots i{width:clamp(22px,7vw,30px);aspect-ratio:1;border-radius:50%;border:2px solid var(--cline)}
+.dots i.on{background:var(--red);border-color:var(--red)}
+.ballwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px;padding-bottom:16px;container-type:size}
+.ball{position:relative;width:min(60vw,30vh,300px);aspect-ratio:1;border-radius:50%;border:0;color:#fff;
+  background:radial-gradient(circle at 34% 28%,#ff5a4d,#e5140f 46%,#a40d0a);
+  box-shadow:0 10px 0 #6f0906,0 16px 26px rgba(0,0,0,.45);font:800 clamp(2rem,7vh,3.6rem)/1 var(--cond);transition:transform .06s,box-shadow .06s}
+@supports (width:1cqh){.ball{width:min(100cqw - 8px,100cqh - 8px,300px)}}
+.ball:active{transform:translateY(7px);box-shadow:0 3px 0 #6f0906,0 6px 12px rgba(0,0,0,.45)}
+.ball svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ball span{position:relative}
+.ball small{display:block;font:600 .88rem/1.2 var(--sans);opacity:.9;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.cbtn{border:2px solid var(--cfg);background:none;color:var(--cfg);border-radius:10px;min-height:62px;font:800 1.7rem/1 var(--cond);
+  display:flex;align-items:center;justify-content:center;gap:10px}
+.cbtn:active{background:var(--cfg);color:var(--cbg)}
+.cbtn:disabled{opacity:.35}
+.cbtn.wkt{background:var(--cfg);color:var(--cbg)}
+.cbtn.wkt:active{opacity:.75}
+.cbtn svg{width:26px;height:26px;flex:none}
+.minor{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.minor button{border:0;background:none;color:var(--cdim);text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:44px;font-weight:600}
+.minor button.arm{color:#fff;background:var(--red);text-decoration:none;border-radius:6px;padding:10px 12px}
+.clk .saved{text-align:center;color:var(--cdim);font-size:.82rem;margin:0}
+@media (prefers-reduced-motion:no-preference){
+  .clk.over .thisover p{animation:pop .35s ease-out}
+  @keyframes pop{from{transform:scale(1.6)}to{transform:scale(1)}}
+}
+@media (max-height:660px){.read b{font-size:3rem}.cbtn{min-height:50px}.clk{gap:8px;padding-top:10px}.clk .saved{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="icons/crest.png" alt="Stoke-Nayland Cricket Club crest" width="40" height="40">
+  <div class="club">Stoke-Nayland CC<small>All-time statistics</small></div>
+</header>
+<nav aria-label="Sections">
+  <a href="#players">Players</a>
+  <a href="#records">Records</a>
+  <a href="#honours">Honours</a>
+  <a href="#seasons">Seasons</a>
+  <a href="#clicker" class="clk-link">Clicker</a>
+</nav>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(() => {
+'use strict';
+let BUILT = { lines: [], honours: [], results: [] }, loadState = 'loading';
+const GRADE_ORDER = ['Premier', '2nd Grade', '3rd Grade', 'Presidents', 'Juniors'];
+const MIN_INNS = 20, MIN_WKTS = 20;
+const main = document.getElementById('main');
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const dec = (n, d = 2) => (n == null || !Number.isFinite(n)) ? '–' : n.toFixed(d);
+const oversText = b => Math.floor(b / 6) + (b % 6 ? '.' + (b % 6) : '');
+const slug = s => String(s ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+const hash = s => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const pkey = name => slug(name) || 'x' + hash(name);
+const seasonYear = s => { const m = /(\d{4})/.exec(String(s ?? '')); return m ? +m[1] : 0; };
+const normSeason = s => { const y = seasonYear(s); return y ? y + '/' + String((y + 1) % 100).padStart(2, '0') : ''; };
+const currentSeason = () => { const d = new Date(); return normSeason(d.getFullYear() - (d.getMonth() >= 8 ? 0 : 1)); };
+const isJunior = g => /junior|youth|smash|year\s*\d|\bu\s?\d{1,2}\b/i.test(String(g ?? ''));
+const keyOf = x => x.key || pkey(x.player);
+const lineId = l => keyOf(l) + '|' + seasonYear(l.season) + '_' + (slug(l.grade) || 'none');
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+
+const S = {
+  view: 'players', arg: '', grade: store.get('sncc-grade') || '', season: '', tab: 'bat', hon: 'bat', q: '',
+  sort: { bat: ['runs', -1], bowl: ['w', -1], field: ['dis', -1] },
+  D: null,
+};
+
+/* ---------- data ---------- */
+function compute() {
+  const lines = new Map();
+  for (const l of BUILT.lines) lines.set(lineId(l), l);
+  const honours = new Map(BUILT.honours.map(h => [h.id, h]));
+  const results = new Map(BUILT.results.map(r => [r.id, r]));
+
+  const players = new Map();
+  const get = x => {
+    const key = keyOf(x), name = x.player;
+    if (!players.has(key)) players.set(key, { key, name: String(name), lines: [], hon: [] });
+    return players.get(key);
+  };
+  for (const l of lines.values()) get(l).lines.push(l);
+  for (const h of honours.values()) get(h).hon.push(h);
+  const byUrl = new Map();
+  for (const p of players.values()) {
+    p.junior = p.lines.length > 0 && p.lines.every(l => isJunior(l.grade));
+    const short = p.junior;
+    p.disp = short ? initials(p.name) : p.name;
+    p.url = short ? 'j' + hash(p.name) : p.key;
+    p.sample = p.lines.length > 0 && p.lines.every(l => l.sample);
+    byUrl.set(p.url, p);
+  }
+  const gs = new Set();
+  for (const l of lines.values()) if (l.grade) gs.add(l.grade);
+  for (const r of results.values()) if (r.grade) gs.add(r.grade);
+  for (const h of honours.values()) if (h.grade) gs.add(h.grade);
+  const grades = [...gs].sort((a, b) => {
+    const ia = GRADE_ORDER.indexOf(a), ib = GRADE_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
+  if (S.grade && !grades.includes(S.grade)) S.grade = '';
+  const ss = new Set();
+  for (const x of [...lines.values(), ...results.values(), ...honours.values()]) if (x.season) ss.add(x.season);
+  ss.add(currentSeason());
+  const seasons = [...ss].sort((a, b) => seasonYear(b) - seasonYear(a));
+  if (S.season && !ss.has(S.season)) S.season = '';
+  S.D = {
+    lines: [...lines.values()], honours: [...honours.values()], results: [...results.values()], players, byUrl, grades, seasons,
+    hasSample: [...lines.values()].some(l => l.sample) || [...results.values()].some(r => r.sample),
+  };
+  S.D.mixed = S.D.hasSample && ([...lines.values()].some(l => !l.sample) || [...results.values()].some(r => !r.sample && r.played != null));
+}
+function initials(name) {
+  const parts = String(name).trim().split(/\s+/);
+  if (parts.length < 2) return parts[0].charAt(0) + '.';
+  return parts.slice(0, -1).map(p => p.charAt(0) + '.').join(' ') + ' ' + parts[parts.length - 1];
+}
+function agg(ls) {
+  const t = { m: 0, inn: 0, no: 0, runs: 0, hs: -1, hsNo: false, f: 0, c: 0, balls: 0, md: 0, rc: 0, w: 0, bw: 0, br: 0, bbSet: false, fw: 0, ct: 0, st: 0 };
+  for (const l of ls) {
+    t.m += num(l.matches); t.inn += num(l.innings); t.no += num(l.notOuts); t.runs += num(l.runs);
+    t.f += num(l.fifties); t.c += num(l.hundreds); t.balls += num(l.ballsBowled); t.md += num(l.maidens);
+    t.rc += num(l.runsConceded); t.w += num(l.wickets); t.fw += num(l.fiveFors); t.ct += num(l.catches); t.st += num(l.stumpings);
+    const h = num(l.highScore);
+    if ((num(l.innings) > 0 || h > 0) && (h > t.hs || (h === t.hs && l.highScoreNotOut && !t.hsNo))) { t.hs = h; t.hsNo = !!l.highScoreNotOut; }
+    const bw = num(l.bestWickets), br = num(l.bestRuns);
+    if (bw > 0 && (!t.bbSet || bw > t.bw || (bw === t.bw && br < t.br))) { t.bw = bw; t.br = br; t.bbSet = true; }
+  }
+  t.dis = t.ct + t.st;
+  t.batAvg = t.inn - t.no > 0 ? t.runs / (t.inn - t.no) : null;
+  t.bowlAvg = t.w > 0 ? t.rc / t.w : null;
+  t.econ = t.balls > 0 ? t.rc / (t.balls / 6) : null;
+  return t;
+}
+const hsText = t => t.hs < 0 ? '–' : t.hs + (t.hsNo ? '*' : '');
+const bbText = t => t.bbSet ? t.bw + '/' + t.br : '–';
+const inGrade = x => (!S.grade || x.grade === S.grade) && (!S.season || x.season === S.season);
+const scopeText = () => [S.season, S.grade].filter(Boolean).join(', ');
+const playerLink = p => `<a href="#player-${esc(p.url)}">${esc(p.disp)}</a>`;
+const sampleTag = on => on && S.D.mixed ? '<span class="tag">sample</span>' : '';
+const nameLink = x => {
+  const p = S.D.players.get(keyOf(x));
+  if (p) return playerLink(p);
+  return esc(isJunior(x.grade) ? initials(x.player) : x.player);
+};
+function rosterFor(lines) {
+  const m = new Map();
+  for (const l of lines) { const k = keyOf(l); if (!m.has(k)) m.set(k, []); m.get(k).push(l); }
+  return [...m].map(([k, ls]) => ({ p: S.D.players.get(k), t: agg(ls) }));
+}
+
+/* ---------- shared pieces ---------- */
+function gradeChips() {
+  const g = S.D.grades, ss = S.D.seasons;
+  if (!g.length && !ss.length) return '';
+  return `<div class="grades" role="group" aria-label="Season and grade">` +
+    `<select class="pick${S.season ? ' set' : ''}" data-season aria-label="Season"><option value="">All time</option>${ss.map(s => `<option value="${esc(s)}"${S.season === s ? ' selected' : ''}>${esc(s)}${s === currentSeason() ? ' (now)' : ''}</option>`).join('')}</select>` +
+    [''].concat(g).map(x => `<button class="chip" data-grade="${esc(x)}" aria-pressed="${S.grade === x}">${x ? esc(x) : 'All grades'}</button>`).join('') + `</div>`;
+}
+function notes() {
+  let h = '';
+  if (S.D.hasSample) h += `<p class="sample-note"><b>Sample data.</b> The players and season figures are made up to test the app. The Honours Board entries are real.</p>`;
+  if (loadState === 'loading') h += `<p class="live-note">Loading the stats…</p>`;
+  if (loadState === 'failed') h += `<p class="live-note">The stats couldn’t be loaded. Check your internet, then reload the page. The clicker still works.</p>`;
+  return h;
+}
+const niceDate = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const foot = () => `<p class="foot">${BUILT.lastGame ? 'Includes PlayHQ games up to ' + esc(niceDate(BUILT.lastGame)) + '. ' : ''}Older Honours Board entries come from the club website and have gaps the club is still filling in.</p>`;
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* ---------- players ---------- */
+const COLS = {
+  bat: [['m', 'M', 'Matches'], ['inn', 'Inn', 'Innings'], ['no', 'NO', 'Not outs'], ['runs', 'Runs', 'Runs'], ['hs', 'HS', 'Highest score'], ['batAvg', 'Avg', 'Batting average'], ['f', '50s', 'Fifties'], ['c', '100s', 'Hundreds']],
+  bowl: [['m', 'M', 'Matches'], ['balls', 'O', 'Overs'], ['md', 'Mdn', 'Maidens'], ['rc', 'R', 'Runs conceded'], ['w', 'W', 'Wickets'], ['bb', 'BB', 'Best bowling'], ['bowlAvg', 'Avg', 'Bowling average'], ['econ', 'Econ', 'Runs per over'], ['fw', '5w', 'Five-wicket hauls']],
+  field: [['m', 'M', 'Matches'], ['ct', 'Ct', 'Catches'], ['st', 'St', 'Stumpings'], ['dis', 'Total', 'Catches and stumpings']],
+};
+const LOW_IS_BEST = new Set(['bowlAvg', 'econ', 'name']);
+const KEYCOL = { bat: 'runs', bowl: 'w', field: 'dis' };
+function cell(t, k) {
+  if (k === 'hs') return hsText(t);
+  if (k === 'bb') return bbText(t);
+  if (k === 'balls') return oversText(t.balls);
+  if (k === 'batAvg' || k === 'bowlAvg' || k === 'econ') return dec(t[k]);
+  return t[k];
+}
+function sortVal(r, k) {
+  if (k === 'name') return r.p.disp.toLowerCase();
+  if (k === 'hs') return r.t.hs + (r.t.hsNo ? .5 : 0);
+  if (k === 'bb') return r.t.bbSet ? r.t.bw * 1000 - r.t.br : -1;
+  return r.t[k];
+}
+function viewPlayers() {
+  main.innerHTML = `<div class="wrap">${gradeChips()}<div id="notes"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Find a player" aria-label="Find a player" value="${esc(S.q)}">
+      <div class="seg" role="group" aria-label="Figures">
+        ${[['bat', 'Batting'], ['bowl', 'Bowling'], ['field', 'Fielding']].map(([k, n]) => `<button data-tab="${k}" aria-pressed="${S.tab === k}">${n}</button>`).join('')}
+      </div>
+    </div><div id="body"></div>${foot()}</div>`;
+  paintPlayers();
+}
+function paintPlayers() {
+  $('#notes').innerHTML = notes();
+  const q = S.q.trim().toLowerCase();
+  let rows = rosterFor(S.D.lines.filter(inGrade));
+  if (S.tab === 'bowl') rows = rows.filter(r => r.t.balls > 0 || r.t.w > 0);
+  if (q) rows = rows.filter(r => r.p.disp.toLowerCase().includes(q));
+  const [k, dir] = S.sort[S.tab];
+  rows.sort((a, b) => {
+    const x = sortVal(a, k), y = sortVal(b, k);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * dir || a.p.disp.localeCompare(b.p.disp);
+  });
+  const body = $('#body');
+  if (!rows.length) {
+    body.innerHTML = `<p class="empty">${S.D.lines.length ? 'No player figures match. Try another name, season or grade.' : loadState === 'loading' ? 'Loading…' : 'No player figures are loaded yet.'}</p>`;
+    return;
+  }
+  const cols = COLS[S.tab];
+  const th = (key, label, title) => `<th scope="col"${k === key ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${key}" title="${esc(title)}">${label}</button></th>`;
+  body.innerHTML = `<div class="scroll"><table><thead><tr>${th('name', 'Player', 'Player')}${cols.map(c => th(c[0], c[1], c[2])).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr><th scope="row">${playerLink(r.p)}${sampleTag(r.p.sample)}</th>` +
+      cols.map(c => `<td${c[0] === KEYCOL[S.tab] ? ' class="key"' : ''}>${esc(cell(r.t, c[0]))}</td>`).join('') + `</tr>`).join('') +
+    `</tbody></table></div><p class="small muted">${rows.length} player${rows.length === 1 ? '' : 's'}${scopeText() ? ' for ' + esc(scopeText()) : ''}${S.grade ? '' : ', all grades combined'}${S.season ? '' : ', all time'}. Tap a heading to sort.</p>`;
+}
+
+/* ---------- player profile ---------- */
+function honText(h) {
+  let fig;
+  if (h.type === 'bat') fig = h.runs != null ? h.runs + (h.notOut ? '*' : '') : (h.note || 'score not recorded');
+  else fig = h.wickets != null ? h.wickets + '/' + (h.conceded ?? '?') : (h.note || 'figures not recorded');
+  return { fig, where: (h.opposition ? 'v ' + h.opposition : '') + (h.format ? ' (' + h.format + ')' : '') };
+}
+function viewPlayer() {
+  const p = S.D.byUrl.get(S.arg);
+  if (!p) { main.innerHTML = `<div class="wrap"><a class="back" href="#players">All players</a><p class="empty">That player isn’t in the stats.</p></div>`; return; }
+  const ls = p.lines.slice().sort((a, b) => seasonYear(b.season) - seasonYear(a.season) || a.grade.localeCompare(b.grade));
+  const t = agg(ls);
+  const seasons = [...new Set(ls.map(l => l.season))].sort();
+  const grades = [...new Set(ls.map(l => l.grade))];
+  let h = `<div class="wrap"><a class="back" href="#players">All players</a><h1>${esc(p.disp)}${p.sample ? '<span class="tag">sample</span>' : ''}</h1>`;
+  if (ls.length) {
+    h += `<p class="muted">${seasons.length === 1 ? esc(seasons[0]) : esc(seasons[0]) + ' to ' + esc(seasons[seasons.length - 1])}, ${esc(grades.join(', '))}. ${t.m} matches.</p>
+    <div class="cards">
+      <div><h3>Batting</h3><dl><dt>Runs</dt><dd class="big">${t.runs}</dd><dt>Average</dt><dd>${dec(t.batAvg)}</dd><dt>Highest score</dt><dd>${hsText(t)}</dd><dt>Innings (not out)</dt><dd>${t.inn} (${t.no})</dd><dt>50s and 100s</dt><dd>${t.f} and ${t.c}</dd></dl></div>
+      <div><h3>Bowling</h3><dl><dt>Wickets</dt><dd class="big">${t.w}</dd><dt>Average</dt><dd>${dec(t.bowlAvg)}</dd><dt>Best bowling</dt><dd>${bbText(t)}</dd><dt>Overs (maidens)</dt><dd>${oversText(t.balls)} (${t.md})</dd><dt>Runs per over</dt><dd>${dec(t.econ)}</dd><dt>Five-wicket hauls</dt><dd>${t.fw}</dd></dl></div>
+      <div><h3>Fielding</h3><dl><dt>Catches</dt><dd class="big">${t.ct}</dd><dt>Stumpings</dt><dd>${t.st}</dd><dt>Catches and stumpings</dt><dd>${t.dis}</dd></dl></div>
+    </div>
+    <h2>Season by season</h2><div class="scroll"><table><thead><tr><th scope="col"><span>Season</span></th>${['Grade', 'M', 'Runs', 'HS', 'Avg', 'W', 'BB', 'Avg', 'Ct', 'St'].map(x => `<th scope="col"><span>${x}</span></th>`).join('')}</tr></thead><tbody>` +
+      ls.map(l => { const a = agg([l]); return `<tr><th scope="row">${esc(l.season)}</th><td>${esc(l.grade)}</td><td>${a.m}</td><td class="key">${a.runs}</td><td>${hsText(a)}</td><td>${dec(a.batAvg)}</td><td class="key">${a.w}</td><td>${bbText(a)}</td><td>${dec(a.bowlAvg)}</td><td>${a.ct}</td><td>${a.st}</td></tr>`; }).join('') +
+      `</tbody></table></div>`;
+  } else h += `<p class="muted">No season figures are loaded for this player yet.</p>`;
+  if (p.hon.length) {
+    const hon = p.hon.slice().sort((a, b) => seasonYear(a.season) - seasonYear(b.season));
+    const part = (type, title) => {
+      const xs = hon.filter(x => x.type === type);
+      return xs.length ? `<section><h3>${title} (${xs.length})</h3><ul>${xs.map(x => { const z = honText(x); return `<li><span>${esc(x.season)} <small>${esc(z.where)}</small></span><span>${esc(z.fig)}</span></li>`; }).join('')}</ul></section>` : '';
+    };
+    h += `<div class="board"><h2>On the Honours Board</h2><div class="cols">${part('bat', 'Scores of 100 or more')}${part('bowl', 'Five wickets or more')}</div></div>`;
+  }
+  main.innerHTML = h + foot() + `</div>`;
+}
+
+/* ---------- records ---------- */
+function listHTML(title, sub, items) {
+  if (!items.length) return '';
+  return `<div class="list"><h3>${title}</h3>${sub ? `<p class="small muted">${sub}</p>` : ''}<ol>` +
+    items.map(i => `<li><span class="n">${i.name}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span><span class="v">${esc(i.v)}</span></li>`).join('') + `</ol></div>`;
+}
+function viewRecords() {
+  const hon = S.D.honours.filter(inGrade);
+  const bat = hon.filter(h => h.type === 'bat'), bowl = hon.filter(h => h.type === 'bowl');
+  const topBat = bat.filter(h => h.runs != null).sort((a, b) => b.runs - a.runs || (b.notOut ? 1 : 0) - (a.notOut ? 1 : 0)).slice(0, 10);
+  const topBowl = bowl.filter(h => h.wickets != null).sort((a, b) => b.wickets - a.wickets || num(a.conceded) - num(b.conceded)).slice(0, 10);
+  const count = xs => { const m = new Map(); for (const h of xs) { const k = keyOf(h); m.set(k, { h, n: (m.get(k)?.n || 0) + 1 }); } return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 10); };
+  const honItem = h => { const z = honText(h); return { name: nameLink(h), sub: [z.where, h.season].filter(Boolean).join(', '), v: z.fig }; };
+  const roster = rosterFor(S.D.lines.filter(inGrade));
+  const top = (f, n = 10) => roster.filter(r => f(r.t) != null && f(r.t) > 0).sort((a, b) => f(b.t) - f(a.t)).slice(0, n);
+  const item = (r, v, sub) => ({ name: playerLink(r.p) + sampleTag(r.p.sample), v, sub });
+  const minI = S.season ? 5 : MIN_INNS, minW = S.season ? 10 : MIN_WKTS;
+  const batAvg = roster.filter(r => r.t.inn >= minI && r.t.batAvg != null).sort((a, b) => b.t.batAvg - a.t.batAvg).slice(0, 10);
+  const bowlAvg = roster.filter(r => r.t.w >= minW).sort((a, b) => a.t.bowlAvg - b.t.bowlAvg).slice(0, 10);
+
+  let h = `<div class="wrap">${gradeChips()}<div id="notes">${notes()}</div><h1>${S.season ? 'Best of ' + esc(S.season) : 'Club records'}</h1>`;
+  if (topBat.length || topBowl.length) {
+    h += `<div class="pair">`;
+    if (topBat[0]) { const z = honText(topBat[0]); h += `<div class="rec"><small>Highest score</small><b>${esc(z.fig)}</b><span>${nameLink(topBat[0]).replace('<a ', '<a style="color:inherit" ')}</span><small>${esc([z.where, topBat[0].season].filter(Boolean).join(', '))}</small></div>`; }
+    if (topBowl[0]) { const z = honText(topBowl[0]); h += `<div class="rec"><small>Best bowling</small><b>${esc(z.fig)}</b><span>${nameLink(topBowl[0]).replace('<a ', '<a style="color:inherit" ')}</span><small>${esc([z.where, topBowl[0].season].filter(Boolean).join(', '))}</small></div>`; }
+    h += `</div>`;
+  }
+  const ungraded = S.grade ? S.D.honours.filter(x => !x.grade && (!S.season || x.season === S.season)).length : 0;
+  h += `<h2>From the Honours Board</h2><p class="muted small">${ungraded ? `${ungraded} older Honours Board entries have no grade recorded, so they only show under All grades.` : 'Individual hundreds and five-wicket hauls from 1987/88. Some seasons and scores are missing.'}</p><div class="lists">` +
+    listHTML('Highest scores', '', topBat.map(honItem)) + listHTML('Best bowling in an innings', '', topBowl.map(honItem)) +
+    listHTML('Most hundreds', '', count(bat).map(c => ({ name: nameLink(c.h), v: c.n }))) +
+    listHTML('Most five-wicket hauls', '', count(bowl).map(c => ({ name: nameLink(c.h), v: c.n }))) + `</div>`;
+  if (!hon.length) h += `<p class="empty">No Honours Board entries${scopeText() ? ' for ' + esc(scopeText()) : ''}.</p>`;
+  h += `<h2>${S.season ? 'Season leaders' : 'Career leaders'}</h2>`;
+  if (!roster.length) h += `<p class="empty">No player figures are loaded${scopeText() ? ' for ' + esc(scopeText()) : ''} yet.</p>`;
+  else h += `<p class="muted small">${S.season ? esc(S.season) + '. ' : 'All time. '}${S.grade ? esc(S.grade) + ' only.' : 'All grades combined.'}</p><div class="lists">` +
+    listHTML('Most runs', '', top(t => t.runs).map(r => item(r, r.t.runs, r.t.inn + ' innings'))) +
+    listHTML('Most wickets', '', top(t => t.w).map(r => item(r, r.t.w, oversText(r.t.balls) + ' overs'))) +
+    listHTML('Most matches', '', top(t => t.m).map(r => item(r, r.t.m))) +
+    listHTML('Most catches and stumpings', '', top(t => t.dis).map(r => item(r, r.t.dis, r.t.ct + ' caught, ' + r.t.st + ' stumped'))) +
+    listHTML('Best batting average', `At least ${minI} innings`, batAvg.map(r => item(r, dec(r.t.batAvg), r.t.runs + ' runs'))) +
+    listHTML('Best bowling average', `At least ${minW} wickets`, bowlAvg.map(r => item(r, dec(r.t.bowlAvg), r.t.w + ' wickets'))) + `</div>`;
+  main.innerHTML = h + foot() + `</div>`;
+}
+
+/* ---------- honours board ---------- */
+function viewHonours() {
+  main.innerHTML = `<div class="wrap">${gradeChips()}
+    <div class="tools"><div class="seg" role="group" aria-label="Board">
+      <button data-hon="bat" aria-pressed="${S.hon === 'bat'}">Batting</button><button data-hon="bowl" aria-pressed="${S.hon === 'bowl'}">Bowling</button></div>
+      <input type="search" id="q" placeholder="Find a name" aria-label="Find a name on the board" value="${esc(S.q)}"></div>
+    <div id="body"></div>${foot()}</div>`;
+  paintHonours();
+}
+function paintHonours() {
+  const q = S.q.trim().toLowerCase();
+  const xs = S.D.honours.filter(h => h.type === S.hon && inGrade(h) && (!q || h.player.toLowerCase().includes(q)));
+  const bySeason = new Map();
+  for (const h of xs) { if (!bySeason.has(h.season)) bySeason.set(h.season, []); bySeason.get(h.season).push(h); }
+  const seasons = [...bySeason.keys()].sort((a, b) => seasonYear(a) - seasonYear(b));
+  const ungraded = S.grade ? S.D.honours.filter(x => !x.grade && x.type === S.hon && (!S.season || x.season === S.season)).length : 0;
+  let h = `<div class="board"><h2>${S.hon === 'bat' ? 'Individual scores of 100 or more' : 'Five wickets or more in an innings'}</h2>
+    <p class="sub">${ungraded ? `${ungraded} older entries have no grade recorded, so they only show under All grades.` : 'From the club’s Honours Board, 1987/88 onward. Some scores, opponents and seasons are still to be found.'}</p>`;
+  if (!xs.length) h += `<p class="sub">No entries${q ? ' match that name' : scopeText() ? ' for ' + esc(scopeText()) : ''}.</p>`;
+  else h += `<div class="cols">` + seasons.map(s => `<section><h3>${esc(s)}</h3><ul>` + bySeason.get(s).map(x => {
+    const z = honText(x);
+    return `<li><span>${nameLink(x)} <small>${esc(z.where)}</small></span><span>${x.runs == null && x.wickets == null ? `<small>${esc(z.fig)}</small>` : esc(z.fig)}</span></li>`;
+  }).join('') + `</ul></section>`).join('') + `</div>`;
+  $('#body').innerHTML = h + `</div>`;
+}
+
+/* ---------- seasons ---------- */
+function viewSeasons() {
+  const lines = S.D.lines.filter(inGrade), results = S.D.results.filter(inGrade);
+  const titles = results.filter(r => r.champion).sort((a, b) => seasonYear(b.season) - seasonYear(a.season));
+  const seasons = [...new Set([...lines.map(l => l.season), ...results.map(r => r.season)])].sort((a, b) => seasonYear(b) - seasonYear(a));
+  const ungraded = S.grade ? S.D.results.filter(r => r.champion && !r.grade && (!S.season || r.season === S.season)).length : 0;
+  let h = `<div class="wrap">${gradeChips()}<div id="notes">${notes()}</div><h1>Premierships</h1>`;
+  h += titles.length ? `<ul class="titles">${titles.map(t => `<li><b>${esc(t.season)}</b>${esc([t.grade, t.competition].filter(Boolean).join(', ') || 'Champions')}</li>`).join('')}</ul>`
+    : `<p class="empty">No premierships recorded${scopeText() ? ' for ' + esc(scopeText()) : ''}.</p>`;
+  if (ungraded) h += `<p class="small muted">${ungraded} title${ungraded === 1 ? ' has' : 's have'} no grade recorded and only show under All grades.</p>`;
+  h += `<h2>Season by season</h2>`;
+  if (!seasons.length) h += `<p class="empty">No season figures are loaded${scopeText() ? ' for ' + esc(scopeText()) : ''}.</p>`;
+  h += seasons.map((s, i) => {
+    const ls = lines.filter(l => l.season === s), rs = results.filter(r => r.season === s && (r.played != null || r.finish));
+    const roster = rosterFor(ls);
+    const best = f => roster.filter(r => f(r.t) > 0).sort((a, b) => f(b.t) - f(a.t))[0];
+    const runs = best(t => t.runs), wk = best(t => t.w);
+    const sample = ls.some(l => l.sample) || rs.some(r => r.sample);
+    let b = '';
+    if (rs.length) b += `<div class="scroll"><table><thead><tr>${['Grade', 'P', 'W', 'L', 'D/NR', 'Finished'].map(x => `<th scope="col"><span>${x}</span></th>`).join('')}</tr></thead><tbody>` +
+      rs.sort((a, c) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(c.grade)).map(r => `<tr><th scope="row">${esc(r.grade || 'Grade not recorded')}${r.competition ? ' <span class="muted small">' + esc(r.competition) + '</span>' : ''}</th><td>${esc(r.played ?? '–')}</td><td class="key">${esc(r.won ?? '–')}</td><td>${esc(r.lost ?? '–')}</td><td>${esc(r.noResult ?? '–')}</td><td>${esc(r.finish || '–')}${r.champion ? ' (champions)' : ''}</td></tr>`).join('') + `</tbody></table></div>`;
+    if (roster.length) b += `<ul class="leaders">${runs ? `<li>Most runs: ${playerLink(runs.p)}, ${runs.t.runs}</li>` : ''}${wk ? `<li>Most wickets: ${playerLink(wk.p)}, ${wk.t.w}</li>` : ''}<li class="muted">${roster.length} players used</li></ul>`;
+    if (!b) b = `<p class="muted">Only a premiership is recorded for this season.</p>`;
+    const won = titles.filter(t => t.season === s).length;
+    return `<details class="season"${i === 0 ? ' open' : ''}><summary>${esc(s)}${sampleTag(sample)}<small>${won ? won + (won === 1 ? ' title' : ' titles') : ''}</small></summary><div class="in">${b}</div></details>`;
+  }).join('');
+  main.innerHTML = h + foot() + `</div>`;
+}
+
+/* ---------- umpire's clicker ---------- */
+const CK = 'sncc-clicker-v1';
+let C = (() => {
+  const o = store.get(CK);
+  if (o && Number.isInteger(o.overs) && Number.isInteger(o.balls) && Number.isInteger(o.wkts) && Array.isArray(o.hist)) return o;
+  return { overs: 0, balls: 0, wkts: 0, done: false, hist: [], sound: true };
+})();
+let clickerSaved = true, armTimer = 0, wakeLock = null, actx = null;
+function saveClicker() { clickerSaved = store.set(CK, C); }
+function push() { C.hist.push([C.overs, C.balls, C.wkts, C.done ? 1 : 0]); if (C.hist.length > 80) C.hist.shift(); }
+function signal(over) {
+  try { if (navigator.vibrate) navigator.vibrate(over ? [240, 90, 240] : 15); } catch (e) { /* no haptics here */ }
+  if (!over || !C.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime;
+    [[0, 880], [.24, 660]].forEach(([d, f]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(.5, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .2);
+      o.connect(g); g.connect(actx.destination); o.start(t + d); o.stop(t + d + .22);
+    });
+  } catch (e) { /* sound is a bonus; the screen flash still shows */ }
+}
+function clickerAct(act) {
+  if (act === 'ball') {
+    push(); C.balls += 1; C.done = false;
+    if (C.balls >= 6) { C.balls = 0; C.overs += 1; C.done = true; }
+    signal(C.done);
+  } else if (act === 'wicket') { push(); C.wkts += 1; signal(false); }
+  else if (act === 'undo') { const h = C.hist.pop(); if (h) { [C.overs, C.balls, C.wkts] = h; C.done = !!h[3]; } }
+  else if (act === 'sound') { C.sound = !C.sound; }
+  else if (act === 'reset') {
+    const b = $('[data-clk="reset"]');
+    if (!b.classList.contains('arm')) {
+      b.classList.add('arm'); b.textContent = 'Tap again to clear the count';
+      clearTimeout(armTimer); armTimer = setTimeout(paintClicker, 3500); return;
+    }
+    clearTimeout(armTimer); C = { overs: 0, balls: 0, wkts: 0, done: false, hist: [], sound: C.sound };
+  }
+  saveClicker(); paintClicker();
+}
+async function holdScreen(on) {
+  try {
+    if (on && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { wakeLock = null; }
+}
+const STUMPS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v16M12 6v16M18 6v16M5 4h6M13 4h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+function viewClicker() {
+  main.innerHTML = `<div class="clk" id="clk">
+    <div class="read"><div><span>Overs</span><b id="cOvers"></b></div><div><span>Wickets</span><b id="cWkts"></b></div></div>
+    <div class="thisover"><p id="cMsg" aria-live="assertive"></p><div class="dots" id="cDots" aria-hidden="true">${'<i></i>'.repeat(6)}</div></div>
+    <div class="ballwrap"><button class="ball" data-clk="ball" aria-label="Count a ball">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 6 Q46 50 30 94 M70 6 Q54 50 70 94" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-dasharray="2.5 3.5"/></svg>
+      <span>Ball<small id="cNext"></small></span></button></div>
+    <div class="two"><button class="cbtn" data-clk="undo" id="cUndo">Undo</button><button class="cbtn wkt" data-clk="wicket">${STUMPS}Wicket</button></div>
+    <div class="minor"><button data-clk="sound" id="cSound"></button><button data-clk="reset">New innings</button></div>
+    <p class="saved" id="cSaved"></p></div>`;
+  paintClicker(); holdScreen(true);
+}
+function paintClicker() {
+  const el = $('#clk'); if (!el) return;
+  el.classList.toggle('over', C.done);
+  $('#cOvers').textContent = C.overs + '.' + C.balls;
+  $('#cWkts').textContent = C.wkts;
+  $('#cMsg').textContent = C.done ? 'Over. Call it.' : C.wkts >= 10 ? 'All out: ten wickets down' : 'This over';
+  [...$('#cDots').children].forEach((d, i) => d.classList.toggle('on', C.done || i < C.balls));
+  $('#cNext').textContent = C.done ? 'Tap for ball 1 of over ' + (C.overs + 1) : 'Ball ' + (C.balls + 1) + ' of 6 next';
+  $('#cUndo').disabled = !C.hist.length;
+  $('#cSound').textContent = C.sound ? 'Over beep is on' : 'Over beep is off';
+  const r = $('[data-clk="reset"]'); r.classList.remove('arm'); r.textContent = 'New innings';
+  $('#cSaved').textContent = clickerSaved ? 'Saved on this phone, even if it locks. A wicket doesn’t count the ball, so tap Ball too.' : 'This browser isn’t saving the count. Keep this screen open.';
+}
+
+/* ---------- load ---------- */
+async function load() {
+  try {
+    const r = await fetch('data/stats.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    BUILT = await r.json(); loadState = 'ready';
+  } catch (e) { if (loadState !== 'ready') loadState = 'failed'; }
+  S.grade = S.grade || store.get('sncc-grade') || '';
+  if (S.view === 'clicker') compute(); else { compute(); const q = document.activeElement && document.activeElement.id === 'q'; const top = main.scrollTop; VIEWS[S.view](); main.scrollTop = top; if (q && $('#q')) $('#q').focus(); }
+}
+
+/* ---------- routing and events ---------- */
+const VIEWS = { players: viewPlayers, player: viewPlayer, records: viewRecords, honours: viewHonours, seasons: viewSeasons, clicker: viewClicker };
+function route() {
+  const h = location.hash.replace(/^#/, '');
+  const prev = S.view;
+  if (h.startsWith('player-')) { S.view = 'player'; S.arg = h.slice(7); }
+  else { S.view = VIEWS[h] && h !== 'player' ? h : 'players'; S.arg = ''; }
+  if (prev !== S.view) S.q = '';
+  document.querySelectorAll('nav a').forEach(a => {
+    const on = a.getAttribute('href') === '#' + (S.view === 'player' ? 'players' : S.view);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  main.classList.toggle('is-clicker', S.view === 'clicker');
+  if (S.view !== 'clicker') holdScreen(false);
+  VIEWS[S.view](); main.scrollTop = 0;
+}
+main.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.clk) return clickerAct(b.dataset.clk);
+  if (b.dataset.grade != null) { S.grade = b.dataset.grade; store.set('sncc-grade', S.grade); const x = $('.grades') ? $('.grades').scrollLeft : 0; VIEWS[S.view](); if ($('.grades')) $('.grades').scrollLeft = x; return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return paintPlayers(); }
+  if (b.dataset.hon) { S.hon = b.dataset.hon; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return paintHonours(); }
+  if (b.dataset.sort) { const k = b.dataset.sort, cur = S.sort[S.tab]; S.sort[S.tab] = cur[0] === k ? [k, -cur[1]] : [k, LOW_IS_BEST.has(k) ? 1 : -1]; return paintPlayers(); }
+});
+main.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; if (S.view === 'players') paintPlayers(); else if (S.view === 'honours') paintHonours(); }
+});
+main.addEventListener('change', e => {
+  const d = e.target.dataset || {};
+  if (d.season != null) { S.season = e.target.value; VIEWS[S.view](); const s = $('.grades .pick'); if (s) s.focus(); }
+});
+let loadedAt = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (S.view === 'clicker') holdScreen(true);
+  if (Date.now() - loadedAt > 15 * 60000) { loadedAt = Date.now(); load(); }
+});
+window.addEventListener('hashchange', route);
+compute(); route(); load();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
