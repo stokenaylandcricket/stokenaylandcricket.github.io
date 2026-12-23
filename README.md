@@ -22,4 +22,7 @@ The website is in `site/`. GitHub rebuilds it whenever a file here changes, and 
 | `names-to-check.csv` | Written by the sync: PlayHQ names that match nobody in our records |
 | `settings.json` | `playhq_from_season` is the first season PlayHQ supplies. Master sheet rows from that season on are ignored once PlayHQ games arrive, so nothing counts twice |
 
+## Loading PlayHQ reports
+In PlayHQ: Reports > Legacy Reports > Statistics > Grade Statistics Report. Then run `python3 scripts/import_playhq_report.py` with the downloaded files. Don't commit the reports themselves.
+
 The sample players disappear by themselves when the first real figures arrive.

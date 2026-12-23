@@ -69,5 +69,14 @@ for g, want in {"NCA | The Car Company - 2nd Grade Competition": "2nd Grade", "P
     assert grade_label(g) == want, (g, grade_label(g))
 assert is_junior("Girls U15", "Senior Cricket") and not is_junior("Challenge Cup", "NCA Senior Cricket")
 assert short_name("Mary Jane Smith") == "M. Smith" and tidy_name("Ross", "McDONALD") == "Ross McDONALD" and tidy_name(" JO ", "o'brien") == "Jo O'Brien"
+import import_playhq_report as rep
+def row(first, grade, **k):
+    base = {c: "" for c in list(rep.COLUMNS.values()) + ["Overs", "Highest Score", "Best Innings Wickets", "Best Innings Runs"]}
+    return {**base, "First Name": first, "Last Name": "Bat", "Profile ID": first, "Club": "SNCC", "Season": "Summer 2025/26", "Grade": grade, "Competition": "Senior Cricket", **k}
+got, hon, _ = rep.convert([row("A", "NCA Premier Competition", **{"Games Played": "2", "Batting Innings": "2", "Total Runs": "130", "Highest Score": "100", "100s": "1", "Overs": "3.4"}),
+                           row("A", "Tasman Premier League", **{"Games Played": "1", "Batting Innings": "1", "Not Outs": "1", "Total Runs": "100", "Highest Score": "100", "100s": "1", "Overs": "2.3", "Wickets": "5", "Best Innings Wickets": "5", "Best Innings Runs": "9", "5 Wickets": "1"}),
+                           row("B", "Presidents Grade City", Club="Other")], "SNCC", {})
+assert len(got) == 1 and (got[0]["Grade"], got[0]["M"], got[0]["Runs"], got[0]["HS"], got[0]["Overs"], got[0]["BB"]) == ("Premier", 3, 230, "100*", "6.1", "5/9"), got
+assert len(hon) == 3
 build_site.build()  # the real data files must be readable
 print("All checks passed.")
