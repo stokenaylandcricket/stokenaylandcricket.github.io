@@ -14,7 +14,7 @@ The website is in `site/`. GitHub rebuilds it whenever a file here changes, and 
 ## Files to edit (in `data/`)
 | File | Use |
 |---|---|
-| `history.csv` | The master sheet: one row per player, season and grade |
+| `history.csv` | Past seasons: one row per player, season and grade. Written by `import_playhq_report.py`; older seasons can be added by hand |
 | `corrections.csv` | Same columns. A row here replaces that player's whole line for that season and grade |
 | `honours.csv` | The Honours Board. Hundreds and five-wicket hauls from PlayHQ are added automatically |
 | `results.csv` | Older results, and premierships (`Premiers` = yes) |

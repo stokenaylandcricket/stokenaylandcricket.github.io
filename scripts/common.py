@@ -33,9 +33,10 @@ def squash(text):
 
 def tidy_name(first, last):
     """PlayHQ names arrive however the player typed them: fix ALL CAPS and all lower case only."""
-    def fix(w):
-        return w.title() if w.isupper() or w.islower() else w
-    return squash(" ".join(fix(w) for w in squash(f"{first or ''} {last or ''}").split(" ")))
+    def fix(part):  # a mixed-case name such as "van de Schootbrugge" or "McDonald" is left as typed
+        part = squash(part)
+        return part.title() if part.isupper() or part.islower() else part
+    return squash(f"{fix(first)} {fix(last)}")
 
 
 def short_name(name):

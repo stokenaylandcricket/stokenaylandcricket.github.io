@@ -68,7 +68,7 @@ for g, want in {"NCA | The Car Company - 2nd Grade Competition": "2nd Grade", "P
                 "NCA | Dual Pitch Smash ( School Year 3 - 4 )": "Juniors", "Something new": "Juniors"}.items():
     assert grade_label(g) == want, (g, grade_label(g))
 assert is_junior("Girls U15", "Senior Cricket") and not is_junior("Challenge Cup", "NCA Senior Cricket")
-assert short_name("Mary Jane Smith") == "M. Smith" and tidy_name("Ross", "McDONALD") == "Ross McDONALD" and tidy_name(" JO ", "o'brien") == "Jo O'Brien"
+assert short_name("Mary Jane Smith") == "M. Smith" and tidy_name("Ross", "McDONALD") == "Ross McDONALD" and tidy_name(" JO ", "o'brien") == "Jo O'Brien" and tidy_name("John", "van de Schootbrugge") == "John van de Schootbrugge"
 import import_playhq_report as rep
 def row(first, grade, **k):
     base = {c: "" for c in list(rep.COLUMNS.values()) + ["Overs", "Highest Score", "Best Innings Wickets", "Best Innings Runs"]}
@@ -78,5 +78,7 @@ got, hon, _ = rep.convert([row("A", "NCA Premier Competition", **{"Games Played"
                            row("B", "Presidents Grade City", Club="Other")], "SNCC", {})
 assert len(got) == 1 and (got[0]["Grade"], got[0]["M"], got[0]["Runs"], got[0]["HS"], got[0]["Overs"], got[0]["BB"]) == ("Premier", 3, 230, "100*", "6.1", "5/9"), got
 assert len(hon) == 3
+got, _, _ = rep.convert([row("C", "Premier", **{"Games Played": "1", "Wickets": "4", "Best Innings Wickets": "4"}), row("C", "Premier League", **{"Games Played": "1", "Wickets": "3", "Best Innings Wickets": "3", "Best Innings Runs": "9"})], "SNCC", {})
+assert got[0]["BB"] == "4/?", got
 build_site.build()  # the real data files must be readable
 print("All checks passed.")

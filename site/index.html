@@ -302,24 +302,24 @@ function initials(name) {
   return parts.slice(0, -1).map(p => p.charAt(0) + '.').join(' ') + ' ' + parts[parts.length - 1];
 }
 function agg(ls) {
-  const t = { m: 0, inn: 0, no: 0, runs: 0, hs: -1, hsNo: false, f: 0, c: 0, balls: 0, md: 0, rc: 0, w: 0, bw: 0, br: 0, bbSet: false, fw: 0, ct: 0, st: 0 };
+  const t = { m: 0, inn: 0, no: 0, runs: 0, avgRuns: 0, hs: -1, hsNo: false, f: 0, c: 0, balls: 0, md: 0, rc: 0, w: 0, bw: 0, br: 0, bbSet: false, fw: 0, ct: 0, st: 0 };
   for (const l of ls) {
-    t.m += num(l.matches); t.inn += num(l.innings); t.no += num(l.notOuts); t.runs += num(l.runs);
+    t.m += num(l.matches); t.inn += num(l.innings); t.no += num(l.notOuts); t.runs += num(l.runs); if (num(l.innings) > 0) t.avgRuns += num(l.runs);
     t.f += num(l.fifties); t.c += num(l.hundreds); t.balls += num(l.ballsBowled); t.md += num(l.maidens);
     t.rc += num(l.runsConceded); t.w += num(l.wickets); t.fw += num(l.fiveFors); t.ct += num(l.catches); t.st += num(l.stumpings);
     const h = num(l.highScore);
     if ((num(l.innings) > 0 || h > 0) && (h > t.hs || (h === t.hs && l.highScoreNotOut && !t.hsNo))) { t.hs = h; t.hsNo = !!l.highScoreNotOut; }
-    const bw = num(l.bestWickets), br = num(l.bestRuns);
+    const bw = num(l.bestWickets), br = l.bestRuns == null ? 9999 : num(l.bestRuns);
     if (bw > 0 && (!t.bbSet || bw > t.bw || (bw === t.bw && br < t.br))) { t.bw = bw; t.br = br; t.bbSet = true; }
   }
   t.dis = t.ct + t.st;
-  t.batAvg = t.inn - t.no > 0 ? t.runs / (t.inn - t.no) : null;
+  t.batAvg = t.inn - t.no > 0 ? t.avgRuns / (t.inn - t.no) : null;
   t.bowlAvg = t.w > 0 ? t.rc / t.w : null;
   t.econ = t.balls > 0 ? t.rc / (t.balls / 6) : null;
   return t;
 }
 const hsText = t => t.hs < 0 ? '–' : t.hs + (t.hsNo ? '*' : '');
-const bbText = t => t.bbSet ? t.bw + '/' + t.br : '–';
+const bbText = t => t.bbSet ? t.bw + '/' + (t.br === 9999 ? '?' : t.br) : '–';
 const inGrade = x => (!S.grade || x.grade === S.grade) && (!S.season || x.season === S.season);
 const scopeText = () => [S.season, S.grade].filter(Boolean).join(', ');
 const playerLink = p => `<a href="#player-${esc(p.url)}">${esc(p.disp)}</a>`;
@@ -351,7 +351,7 @@ function notes() {
   return h;
 }
 const niceDate = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }); };
-const foot = () => `<p class="foot">${BUILT.lastGame ? 'Includes PlayHQ games up to ' + esc(niceDate(BUILT.lastGame)) + '. ' : ''}Older Honours Board entries come from the club website and have gaps the club is still filling in.</p>`;
+const foot = () => `<p class="foot">${BUILT.lastGame ? 'Includes PlayHQ games up to ' + esc(niceDate(BUILT.lastGame)) + '. ' : ''}PlayHQ has no innings or high scores for most 2012/13 to 2014/15 games, so those runs count in totals but not in averages. Older Honours Board entries come from the club website and have gaps the club is still filling in.</p>`;
 function toast(text) {
   const t = $('#toast'); t.textContent = text; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600);
@@ -366,6 +366,7 @@ const COLS = {
 const LOW_IS_BEST = new Set(['bowlAvg', 'econ', 'name']);
 const KEYCOL = { bat: 'runs', bowl: 'w', field: 'dis' };
 function cell(t, k) {
+  if ((k === 'inn' || k === 'no') && t.inn === 0 && t.runs > 0) return '–';
   if (k === 'hs') return hsText(t);
   if (k === 'bb') return bbText(t);
   if (k === 'balls') return oversText(t.balls);
@@ -375,7 +376,7 @@ function cell(t, k) {
 function sortVal(r, k) {
   if (k === 'name') return r.p.disp.toLowerCase();
   if (k === 'hs') return r.t.hs + (r.t.hsNo ? .5 : 0);
-  if (k === 'bb') return r.t.bbSet ? r.t.bw * 1000 - r.t.br : -1;
+  if (k === 'bb') return r.t.bbSet ? r.t.bw * 100000 - r.t.br : -1;
   return r.t[k];
 }
 function viewPlayers() {

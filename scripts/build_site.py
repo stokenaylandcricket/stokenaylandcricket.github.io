@@ -14,9 +14,9 @@ def line_from_row(r, where):
     line = {"player": name, "key": slug(name), "season": season, "grade": grade}
     line.update({field: number(r.get(col)) for col, field in NUMERIC.items()})
     hs = re.match(r"(\d+)\s*(\*)?", r.get("HS", ""))
-    bb = re.match(r"(\d+)\s*[/-]\s*(\d+)", r.get("BB", ""))
+    bb = re.match(r"(\d+)\s*[/-]\s*(\d+|\?)", r.get("BB", ""))
     line.update(highScore=int(hs[1]) if hs else 0, highScoreNotOut=bool(hs and hs[2]), ballsBowled=overs_to_balls(r.get("Overs")),
-                bestWickets=int(bb[1]) if bb else 0, bestRuns=int(bb[2]) if bb else 0)
+                bestWickets=int(bb[1]) if bb else 0, bestRuns=(None if bb[2] == "?" else int(bb[2])) if bb else 0)
     return line
 
 

@@ -25,11 +25,10 @@ def convert(rows, club, aliases):
             continue
         name = tidy_name(r["First Name"], r["Last Name"])
         name = aliases.get(slug(name), name)
-        if profiles.setdefault(slug(name), r["Profile ID"]) != r["Profile ID"]:
-            print(f"Check: two PlayHQ profiles share the name {name}. Their figures are added together.")
+        profiles.setdefault(name, set()).add(r["Profile ID"])
         season, grade = season_name(r["Season"]), grade_label(r["Grade"], r["Competition"])
         l = lines.setdefault((slug(name), season, grade), {"Player": name, "Season": season, "Grade": grade, **{k: 0 for k in COLUMNS},
-                                                           "balls": 0, "hs": (-1, False), "bb": (0, 0)})
+                                                           "balls": 0, "hs": (-1, False), "bb": (0, None)})
         for k, col in COLUMNS.items():
             l[k] += number(r[col])
         l["balls"] += overs_to_balls(r["Overs"])
@@ -37,17 +36,22 @@ def convert(rows, club, aliases):
         # The report doesn't say if the top score was not out. It is certain only when every innings was.
         if innings:
             l["hs"] = max(l["hs"], (hs, innings == number(r["Not Outs"])))
-        wickets, conceded = number(r["Best Innings Wickets"]), number(r["Best Innings Runs"])
-        if wickets and (wickets, -conceded) > (l["bb"][0], -l["bb"][1]):
+        # PlayHQ sometimes has the wickets of a best spell without the runs. That is "4/?", never "4/0".
+        wickets, conceded = number(r["Best Innings Wickets"]), number(r["Best Innings Runs"]) if r["Best Innings Runs"] != "" else None
+        rank = lambda w, c: (w, -(10**6 if c is None else c))
+        if wickets and rank(wickets, conceded) > rank(*l["bb"]):
             l["bb"] = (wickets, conceded)
-        for kind, count, fig in (("Batting", number(r["100s"]), str(hs)), ("Bowling", number(r["5 Wickets"]), f"{wickets}/{conceded}")):
+        for kind, count, fig in (("Batting", number(r["100s"]), str(hs)), ("Bowling", number(r["5 Wickets"]), "" if conceded is None else f"{wickets}/{conceded}")):
             # Only the best one's figures are in the report; any others are listed without them.
             honours += [{"Type": kind, "Player": name, "Season": season, "Figures": fig if i == 0 else "", "Opposition": "", "Grade": grade, "Format": ""}
                         for i in range(count)]
     for l in lines.values():
         b, (hs, no), (w, c) = l.pop("balls"), l.pop("hs"), l.pop("bb")
         l["Overs"] = f"{b // 6}.{b % 6}" if b % 6 else str(b // 6)
-        l["HS"], l["BB"] = "" if hs < 0 else f"{hs}{'*' if no else ''}", f"{w}/{c}" if w else ""
+        l["HS"], l["BB"] = "" if hs < 0 else f"{hs}{'*' if no else ''}", f"{w}/{'?' if c is None else c}" if w else ""
+    shared = sorted(n for n, ids in profiles.items() if len(ids) > 1)
+    if shared:
+        print(f"{len(shared)} names have more than one PlayHQ profile, and their figures are added together: {', '.join(shared)}")
     return list(lines.values()), honours, juniors
 
 
